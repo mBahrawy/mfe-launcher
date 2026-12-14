@@ -18,7 +18,7 @@ namespace MfeLauncher
         readonly LinkLabel details = new LinkLabel
         {
             AutoSize = false, AutoEllipsis = true, Font = Theme.Small, BackColor = Theme.Card,
-            LinkColor = Theme.Brand, ActiveLinkColor = Theme.BrandHover, LinkBehavior = LinkBehavior.HoverUnderline
+            LinkColor = Theme.Link, ActiveLinkColor = Theme.Link, LinkBehavior = LinkBehavior.HoverUnderline
         };
         readonly Pill pill = new Pill();
         readonly FlatButton start = new FlatButton("Start", Theme.GlyphPlay, ButtonKind.Primary);
@@ -50,7 +50,7 @@ namespace MfeLauncher
 
         public void Update(AppStatus status, int? foreignPortOwner)
         {
-            var (color, text) = Theme.Statuses[status];
+            var (color, text) = Theme.Status(status);
             var pulsing = status == AppStatus.Starting || status == AppStatus.Stopping;
             var failed = status == AppStatus.Error || status == AppStatus.Crashed;
 
@@ -59,10 +59,12 @@ namespace MfeLauncher
             SetDetails(failed ? App.LastError ?? "Stopped unexpectedly — see Logs" : null);
             SetPortWarning(foreignPortOwner);
 
-            var accent = failed ? Theme.Blend(Theme.Danger, Color.White, 0.4f) : Color.Empty;
-            if (accent != Accent)
+            var accent = failed ? Theme.Blend(Theme.Danger, Theme.Card, 0.4f) : Color.Empty;
+            var stripe = status == AppStatus.Stopped ? Color.Empty : color;
+            if (accent != Accent || stripe != Stripe)
             {
                 Accent = accent;
+                Stripe = stripe;
                 Invalidate();
             }
 
@@ -88,7 +90,7 @@ namespace MfeLauncher
 
         void SetDetails(string error)
         {
-            var text = error ?? (App.Port > 0 ? $"{App.Workspace}  ·  localhost:{App.Port}" : App.Workspace);
+            var text = error ?? (App.Port > 0 ? $"localhost:{App.Port}" : "No fixed port in project.json");
             if (text == detailText) return;
 
             detailText = text;
@@ -111,7 +113,7 @@ namespace MfeLauncher
             }
             pill.Location = new Point(right - Theme.S(10) - pill.Width, (Height - pill.Height) / 2);
 
-            lamp.Location = new Point(Theme.S(14), (Height - lamp.Height) / 2);
+            lamp.Location = new Point(Theme.S(16), (Height - lamp.Height) / 2);
             var textLeft = lamp.Right + Theme.S(10);
             var textTop = (Height - name.Height - Theme.S(18)) / 2;
             name.Location = new Point(textLeft, textTop);

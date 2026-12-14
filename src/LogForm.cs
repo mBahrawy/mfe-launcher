@@ -50,6 +50,12 @@ namespace MfeLauncher
             ScrollToEnd();
         }
 
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.ApplyTitleBar(this, true);
+        }
+
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             app.LineAdded -= OnLineAdded;

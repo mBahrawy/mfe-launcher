@@ -5,7 +5,7 @@ MFE Launcher is made for **micro-frontend (MFE) architectures in an Nx monorepo*
 ## Micro-frontend pattern
 
 ```
-my-workspace/                 ← Nx monorepo root (put mfe-launcher.exe here)
+my-workspace/                 ← Nx monorepo root (add this folder as a project)
 ├─ nx.json
 ├─ package.json
 ├─ node_modules/              ← must contain nx (npm install)

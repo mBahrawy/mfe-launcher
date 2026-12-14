@@ -130,7 +130,8 @@ namespace MfeLauncher
 
         void Stop()
         {
-            var pid = IsOwnAlive ? process.Id : ForeignPortOwner(Ports.ListeningOwners());
+            var own = process;
+            var pid = own != null && !own.HasExited ? own.Id : ForeignPortOwner(Ports.ListeningOwners());
             if (pid == null) return;
 
             stopping = true;

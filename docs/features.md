@@ -2,24 +2,54 @@
 
 ![Main window](images/main-window.png)
 
-## Header
+## Home screen
+
+The launcher opens on your saved projects. Each project is an Nx workspace folder.
 
 | Element | What it does |
 |---|---|
-| **Project name** | The workspace folder name, also shown in the window title (`<project> — MFE Launcher`), so you can tell several launchers apart in the taskbar. |
+| **Project card** | Initials, name, path, `N repos · N apps`, and when you last opened it. Click it to open the project. The most recently used projects come first. |
+| **✕ on a card** | Removes the project from the list after you confirm. The folder isn't touched. |
+| **Right-click a card** | **Open**, **Open folder in Explorer**, **Remove from list**. |
+| **Add project** (header button, dashed card, or Ctrl+O) | Opens a folder picker. Choose the folder with `nx.json`; a folder inside a workspace is resolved to its root. Adding a project that's already listed just highlights it. |
+| **Drag and drop** | Drop a workspace folder (or any file in it) anywhere on the window to add it. |
+| **☾ / ☀** | Switches between the light and dark theme (see [Themes](#themes)). |
+
+A card whose folder is gone says **Folder not found** in red. Opening it offers to remove it from the list. A card that says **No apps found (run npm install?)** usually means `node_modules/nx` is missing.
+
+## Project header
+
+| Element | What it does |
+|---|---|
+| **← Projects** | Back to the home screen (also Alt+Left, or **⋯ → Back to projects**). See [Going back](#going-back). |
+| **Project name** | The workspace folder name, also shown in the window title (`<project> — MFE Launcher`). |
 | **Project path** | The full workspace path. Click it to open the folder in Explorer. A long path is shortened with `…`; hover over it to see all of it. |
-| **Summary** | `N apps · N running · N with errors`, updated every second. |
+| **Summary** | `N apps in N repos · N running · N with errors`, updated every second. |
 | **Start all** | Starts every app that isn't running from the launcher (see [Bulk actions](#bulk-actions)). |
-| **Re-check apps** | Reads the workspace again for new, removed or renamed apps and changed ports. |
+| **Re-check** | Reads the workspace again for new, removed or renamed apps and changed ports. |
 | **⋯** | Opens the actions menu. |
+| **☾ / ☀** | Switches the theme. |
+
+## Repo sections
+
+Apps are grouped by the repo they live in: the project's own workspace first (**Main repo**), then each direct child folder with its own `nx.json`, tagged **Submodule** when it's a git submodule or **Nested workspace** otherwise.
+
+Each section header shows:
+
+- a chevron: click anywhere on the header to collapse or expand the section. **⋯ → Expand all repos / Collapse all repos** does all of them;
+- the repo's folder name and its tag;
+- the checked-out branch (`on develop`), or `detached @abc1234`. It updates after a checkout;
+- `N apps · N running`, plus `N with errors` in red when something failed;
+- **Start**: starts that repo's apps that aren't running, with the same port-in-use prompt as **Start all**;
+- **Close**: after you confirm, stops that repo's running apps, including External ones.
 
 ## App rows
 
 Each row shows the following:
 
-- **Status lamp and badge.** The lamp pulses while an app is starting or stopping.
+- **Status stripe, lamp and badge.** The stripe on the left edge and the lamp take the status colour. The lamp pulses while an app is starting or stopping.
 - **Name.** The `name` from `project.json`, or the folder name when there is none.
-- **Workspace and link.** The workspace the app belongs to and a clickable `localhost:<port>` link. When the app has failed, the first error line takes their place.
+- **Link.** A clickable `localhost:<port>` link. When the app has failed, the first error line takes its place.
 - **⚠ port warning.** Shown when another process holds the app's port. Hover over it to see which process (name and PID).
 - **Buttons:**
 
@@ -95,6 +125,21 @@ The launcher watches the workspace's git directory, and the git directory of any
 - **Changed ports** are picked up for apps that aren't running.
 
 The footer always shows when and why the last re-check happened.
+
+## Going back
+
+**← Projects** returns to the home screen so you can switch projects:
+
+- If no app was started from the launcher, it goes straight back.
+- Otherwise it lists the running apps (name and port) and asks: *Stop N running apps and go back to your projects?* **OK** stops them all, waits for their ports to free up, closes their log windows, and then shows the home screen. **Cancel** keeps you on the project.
+- Servers started outside the launcher (External) are never stopped by going back. The dialog says how many there are.
+- Any action still in progress, such as a restart, finishes first.
+
+## Themes
+
+The sun/moon button switches between light and dark (also Ctrl+Shift+D). The purple header and the status colours stay the same in both. Cards, text and menus change, and the window's title bar follows the theme. Switching rebuilds the screen in place: running apps, collapsed sections and open log windows are kept.
+
+The choice is saved with your projects. Until you pick one, the launcher follows Windows' app mode.
 
 ## Closing the launcher
 

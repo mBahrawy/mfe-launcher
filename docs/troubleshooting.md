@@ -1,14 +1,22 @@
 # Troubleshooting
 
-## The window opens but no apps are listed
+## "Not an Nx workspace" when adding a project
+
+The folder you picked, and every folder above it, has no `nx.json`. Pick the workspace root, the folder that contains `nx.json`.
+
+## A project card says "Folder not found"
+
+The folder was moved, renamed or deleted, or it's on a drive that isn't connected. Click the card to remove it from the list, then add the new location. The list lives in `%APPDATA%\MfeLauncher\projects.json` if you prefer to edit it by hand while the launcher is closed.
+
+## A project opens but no apps are listed
 
 The empty state shows the folder the launcher scanned. Check that:
 
-- the exe is in the **workspace root**, next to `nx.json`;
+- the project points at the **workspace root**, next to `nx.json`, not a subfolder that has its own `nx.json`;
 - `node_modules/nx` exists, so run `npm install` first. Without a local `nx`, the workspace is skipped;
 - each app has `apps/<app>/project.json` with an explicit **`serve`** target.
 
-Then click **Re-check apps**.
+Then click **Re-check**.
 
 ## "Could not start node"
 
@@ -37,7 +45,11 @@ Use **⋯ → Reset Nx & clear caches**. It stops the launcher's apps, runs `nx 
 
 ## The exe can't be replaced ("file in use")
 
-A running launcher locks its own exe. Close it first (this stops the apps it started), then copy the new exe in.
+A running launcher locks its own exe. Close it first (this stops the apps it started), then copy the new exe in. Your projects and theme are stored in `%APPDATA%`, so replacing the exe keeps them.
+
+## "Back to projects" takes a few seconds
+
+Going back stops every app the launcher started and waits for each port to free up (up to 20 s per app, though usually well under a second). The footer says *Stopping N apps…* in the meantime. External servers aren't stopped, so they don't add to the wait.
 
 ## Windows SmartScreen blocks the exe
 
@@ -45,7 +57,7 @@ The exe isn't code-signed. Click **More info → Run anyway**. Alternatively, bu
 
 ## The list didn't refresh after `git pull`
 
-- The footer should say *"Watching git"*. If it says *"Not a git repository"*, the root has no `.git`, so click **Re-check apps**.
+- The footer should say *"Watching git"*. If it says *"Not a git repository"*, the root has no `.git`, so click **Re-check**.
 - The re-check runs about 3 seconds after git stops writing. Apps that are running are never removed by a re-check.
 
 ## Dev servers left running after the launcher was killed

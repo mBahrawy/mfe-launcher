@@ -17,7 +17,7 @@ namespace MfeLauncher
 
         public GitWatcher(IEnumerable<string> workTrees)
         {
-            var gitDirs = workTrees.Select(GitDir).Where(dir => dir != null).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var gitDirs = workTrees.Select(Git.GitDir).Where(dir => dir != null).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
             // A submodule's git dir lives under the superproject's .git/modules, so one recursive watcher covers both.
             foreach (var dir in gitDirs.Where(dir => !gitDirs.Any(other => IsInside(dir, other))))
@@ -51,21 +51,6 @@ namespace MfeLauncher
                 && !name.EndsWith(".lock", StringComparison.OrdinalIgnoreCase);
 
             if (RefFiles.Contains(name) || isBranchRef) Changed?.Invoke();
-        }
-
-        /// <summary>The work tree's git dir: a ".git" folder, or the folder a ".git" file points to (submodules, worktrees).</summary>
-        static string GitDir(string workTree)
-        {
-            var dotGit = Path.Combine(workTree, ".git");
-            if (Directory.Exists(dotGit)) return Path.GetFullPath(dotGit);
-            if (!File.Exists(dotGit)) return null;
-
-            const string prefix = "gitdir:";
-            var line = File.ReadAllLines(dotGit).FirstOrDefault(l => l.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-            if (line == null) return null;
-
-            var target = Path.GetFullPath(Path.Combine(workTree, line.Substring(prefix.Length).Trim()));
-            return Directory.Exists(target) ? target : null;
         }
 
         static bool IsInside(string dir, string other) =>
