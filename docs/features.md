@@ -4,6 +4,8 @@
 
 ## Home screen
 
+![Home screen](images/home.png)
+
 The launcher opens on your saved projects. Each project is an Nx workspace folder.
 
 | Element | What it does |
@@ -128,6 +130,8 @@ The footer always shows when and why the last re-check happened.
 
 ## Going back
 
+![Back to projects confirmation](images/back-to-projects.png)
+
 **← Projects** returns to the home screen so you can switch projects:
 
 - If no app was started from the launcher, it goes straight back.
@@ -136,6 +140,8 @@ The footer always shows when and why the last re-check happened.
 - Any action still in progress, such as a restart, finishes first.
 
 ## Themes
+
+![Dark mode](images/main-window-dark.png)
 
 The sun/moon button switches between light and dark (also Ctrl+Shift+D). The purple header and the status colours stay the same in both. Cards, text and menus change, and the window's title bar follows the theme. Switching rebuilds the screen in place: running apps, collapsed sections and open log windows are kept.
 

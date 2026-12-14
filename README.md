@@ -4,7 +4,19 @@ A small Windows desktop app that starts, restarts and stops the micro-frontends 
 
 Put `mfe-launcher.exe` anywhere, for example on your desktop, and double-click it. The home screen lists your projects (Nx workspaces). Open one to see its apps, grouped by repo, then use **Projects** to go back and switch to another. It needs no install, and the exe is about 140 KB.
 
-![MFE Launcher main window](docs/images/main-window.png)
+![A project's apps grouped by repo: the main repo and a shared-core submodule](docs/images/main-window.png)
+
+## Screenshots
+
+| Your projects | Back to projects |
+|---|---|
+| ![Home screen with project cards](docs/images/home.png) | ![Confirmation before stopping the running apps](docs/images/back-to-projects.png) |
+
+### Dark mode
+
+| Project | Home |
+|---|---|
+| ![Project screen in dark mode](docs/images/main-window-dark.png) | ![Home screen in dark mode](docs/images/home-dark.png) |
 
 ## What's new in 2.0
 
