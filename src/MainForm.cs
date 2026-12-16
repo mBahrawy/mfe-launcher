@@ -119,6 +119,7 @@ namespace MfeLauncher
 
         void ShowHome()
         {
+            store.Refresh();
             var view = new HomeView(store, tip);
             view.OpenRequested += OpenProject;
             view.ThemeToggleRequested += ToggleTheme;

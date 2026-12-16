@@ -12,7 +12,15 @@ namespace MfeLauncher
     {
         readonly ButtonKind kind;
         readonly string glyph;
+        readonly Image image;
         bool hover, pressed;
+
+        /// <summary>A button showing <paramref name="image"/> (e.g. an app's icon) where others show a glyph.</summary>
+        public FlatButton(string text, Image image, string fallbackGlyph, ButtonKind kind) : this(text, image == null ? fallbackGlyph : null, kind)
+        {
+            this.image = image;
+            Size = PreferredSize;
+        }
 
         public FlatButton(string text, string glyph, ButtonKind kind)
         {
@@ -27,7 +35,7 @@ namespace MfeLauncher
             Size = PreferredSize;
         }
 
-        bool HasGlyph => glyph != null && Theme.Glyphs != null;
+        bool HasGlyph => image != null || (glyph != null && Theme.Glyphs != null);
         bool HasText => !string.IsNullOrEmpty(Text);
 
         public override Size GetPreferredSize(Size proposed)
@@ -68,16 +76,37 @@ namespace MfeLauncher
             const TextFormatFlags centered = TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding;
             if (!HasText)
             {
-                if (HasGlyph) TextRenderer.DrawText(g, glyph, Theme.Glyphs, ClientRectangle, fore, centered);
+                if (HasGlyph) DrawGlyph(g, ClientRectangle, fore, centered);
                 return;
             }
 
             var textSize = TextRenderer.MeasureText(Text, Font);
             var glyphWidth = HasGlyph ? Theme.S(18) : 0;
             var x = (Width - textSize.Width - glyphWidth) / 2;
-            if (HasGlyph) TextRenderer.DrawText(g, glyph, Theme.Glyphs, new Rectangle(x, 0, Theme.S(16), Height), fore, centered);
+            if (HasGlyph) DrawGlyph(g, new Rectangle(x, 0, Theme.S(16), Height), fore, centered);
             TextRenderer.DrawText(g, Text, Font, new Rectangle(x + glyphWidth, 0, textSize.Width, Height), fore,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
+        }
+
+        void DrawGlyph(Graphics g, Rectangle area, Color fore, TextFormatFlags centered)
+        {
+            if (image == null)
+            {
+                TextRenderer.DrawText(g, glyph, Theme.Glyphs, area, fore, centered);
+                return;
+            }
+
+            var size = Theme.S(16);
+            var bounds = new Rectangle(area.X + (area.Width - size) / 2, area.Y + (area.Height - size) / 2, size, size);
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            if (Enabled) g.DrawImage(image, bounds);
+            else ControlPaint.DrawImageDisabled(g, image, bounds.X, bounds.Y, Color.Transparent);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) image?.Dispose();
+            base.Dispose(disposing);
         }
 
         (Color Fill, Color Border, Color Fore) Colors()

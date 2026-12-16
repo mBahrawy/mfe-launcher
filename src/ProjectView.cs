@@ -164,7 +164,9 @@ namespace MfeLauncher
             var startAll = new FlatButton("Start all", Theme.GlyphPlay, ButtonKind.Light);
             var recheck = new FlatButton("Re-check", Theme.GlyphSync, ButtonKind.Ghost);
             var more = new FlatButton("", Theme.GlyphMore, ButtonKind.Ghost);
+            var vsCode = new FlatButton("VS Code", VsCode.Icon(Theme.S(16)), Theme.GlyphOpen, ButtonKind.Ghost);
             back.Click += (_, _) => GoBack();
+            vsCode.Click += (_, _) => OpenInVsCode();
             startAll.Click += (_, _) => StartApps(Apps.ToList(), "Start all");
             recheck.Click += (_, _) => Recheck("Re-checked");
             more.Click += (_, _) => actionsMenu.Show(more, new Point(more.Width, more.Height + Theme.S(4)), ToolStripDropDownDirection.BelowLeft);
@@ -172,14 +174,15 @@ namespace MfeLauncher
             tip.SetToolTip(startAll, "Start every app that is not running here");
             tip.SetToolTip(recheck, "Re-read the apps, e.g. after git pull brought a new MFE");
             tip.SetToolTip(more, "More actions");
+            tip.SetToolTip(vsCode, VsCode.IsInstalled ? "Open this project's folder in Visual Studio Code" : "Visual Studio Code wasn't found on this PC");
             var theme = Ui.ThemeButton(tip, host.ToggleTheme);
-            actionButtons.AddRange(new Control[] { back, startAll, recheck, more, theme });
+            actionButtons.AddRange(new Control[] { back, vsCode, startAll, recheck, more, theme });
 
-            header.Controls.AddRange(new Control[] { back, divider, eyebrow, title, path, subtitle, startAll, recheck, more, theme });
+            header.Controls.AddRange(new Control[] { back, divider, eyebrow, title, path, subtitle, vsCode, startAll, recheck, more, theme });
             header.Layout += (_, _) =>
             {
                 var right = header.Width - Theme.S(20);
-                foreach (var button in new Control[] { theme, more, recheck, startAll })
+                foreach (var button in new Control[] { theme, more, recheck, startAll, vsCode })
                 {
                     button.Location = new Point(right - button.Width, (header.Height - button.Height) / 2);
                     right = button.Left - Theme.S(8);
@@ -228,6 +231,19 @@ namespace MfeLauncher
                 Item("Back to projects", Theme.GlyphBack, Theme.Text, GoBack)
             });
             actionsMenu.Opening += (_, _) => maintenanceItems.ForEach(i => i.Enabled = !maintenanceRunning);
+        }
+
+        void OpenInVsCode()
+        {
+            try
+            {
+                VsCode.Open(root);
+                footer.Text = $"Opened {project.Name} in VS Code.";
+            }
+            catch (Exception ex) when (ex is IOException || ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException)
+            {
+                MessageBox.Show(FindForm(), ex.Message, "Open in VS Code", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         void SetBusy(string message)

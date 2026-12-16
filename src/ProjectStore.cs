@@ -42,6 +42,7 @@ namespace MfeLauncher
 
         public void SetDarkMode(bool dark)
         {
+            Refresh();
             DarkMode = dark;
             Save();
         }
@@ -49,25 +50,47 @@ namespace MfeLauncher
         public static ProjectStore Load()
         {
             var store = new ProjectStore();
+            store.Refresh();
+            return store;
+        }
+
+        /// <summary>
+        /// Re-reads the saved list, so a change made in another launcher window is kept instead of overwritten.
+        /// Projects already in memory keep their identity; an unreadable file leaves the list as it is.
+        /// </summary>
+        public void Refresh()
+        {
+            Dictionary<string, object> data;
             try
             {
-                if (!File.Exists(FilePath)) return store;
-                var data = new JavaScriptSerializer().DeserializeObject(File.ReadAllText(FilePath)) as Dictionary<string, object>;
-                if (data == null) return store;
-                if (data.TryGetValue("theme", out var theme) && theme is string mode) store.DarkMode = mode == "dark" ? true : mode == "light" ? false : (bool?)null;
-                if (!(data.TryGetValue("projects", out var list) && list is object[] entries)) return store;
-
-                foreach (var entry in entries.OfType<Dictionary<string, object>>())
-                {
-                    if (!(entry.TryGetValue("path", out var path) && path is string text) || store.Find(text) != null) continue;
-                    store.projects.Add(new Project(text, ReadDate(entry, "added") ?? DateTime.Now, ReadDate(entry, "lastOpened")));
-                }
+                if (!File.Exists(FilePath)) return;
+                data = new JavaScriptSerializer().DeserializeObject(File.ReadAllText(FilePath)) as Dictionary<string, object>;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is InvalidOperationException)
             {
-                // An unreadable list starts empty; the file is only replaced on the next change.
+                return;
             }
-            return store;
+            if (data == null || !(data.TryGetValue("projects", out var list) && list is object[] entries)) return;
+
+            data.TryGetValue("theme", out var theme);
+            DarkMode = theme as string == "dark" ? true : theme as string == "light" ? false : (bool?)null;
+
+            var saved = new List<Project>();
+            foreach (var entry in entries.OfType<Dictionary<string, object>>())
+            {
+                if (!(entry.TryGetValue("path", out var path) && path is string text) || Find(saved, text) != null) continue;
+                var lastOpened = ReadDate(entry, "lastOpened");
+                var known = Find(projects, text);
+                if (known == null)
+                {
+                    saved.Add(new Project(text, ReadDate(entry, "added") ?? DateTime.Now, lastOpened));
+                    continue;
+                }
+                if (lastOpened != null && (known.LastOpened == null || lastOpened > known.LastOpened)) known.LastOpened = lastOpened;
+                saved.Add(known);
+            }
+            projects.Clear();
+            projects.AddRange(saved);
         }
 
         /// <summary>The folder holding the nearest nx.json at or above <paramref name="dir"/>, or null.</summary>
@@ -86,15 +109,18 @@ namespace MfeLauncher
             return null;
         }
 
-        public Project Find(string path)
+        public Project Find(string path) => Find(projects, path);
+
+        static Project Find(IEnumerable<Project> list, string path)
         {
             var wanted = Normalize(path);
-            return projects.FirstOrDefault(p => string.Equals(Normalize(p.Path), wanted, StringComparison.OrdinalIgnoreCase));
+            return list.FirstOrDefault(p => string.Equals(Normalize(p.Path), wanted, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>Adds a workspace root, or returns the project already saved for it.</summary>
         public Project Add(string workspaceRoot)
         {
+            Refresh();
             var existing = Find(workspaceRoot);
             if (existing != null) return existing;
 
@@ -106,12 +132,17 @@ namespace MfeLauncher
 
         public void Remove(Project project)
         {
-            if (projects.Remove(project)) Save();
+            Refresh();
+            var removed = Find(project.Path);
+            if (removed != null && projects.Remove(removed)) Save();
         }
 
         public void MarkOpened(Project project)
         {
+            Refresh();
             project.LastOpened = DateTime.Now;
+            // Another window may have removed it meanwhile; it is being opened here, so it stays.
+            if (Find(project.Path) == null) projects.Add(project);
             Save();
         }
 
@@ -132,8 +163,20 @@ namespace MfeLauncher
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
                 var temp = FilePath + ".tmp";
                 File.WriteAllText(temp, new JavaScriptSerializer().Serialize(data));
-                if (File.Exists(FilePath)) File.Replace(temp, FilePath, null);
-                else File.Move(temp, FilePath);
+                if (!File.Exists(FilePath)) File.Move(temp, FilePath);
+                else
+                {
+                    try
+                    {
+                        File.Replace(temp, FilePath, null);
+                    }
+                    catch (IOException)
+                    {
+                        // Replace fails on some drives and while a scanner holds the file; a plain overwrite still saves the list.
+                        File.Copy(temp, FilePath, true);
+                        File.Delete(temp);
+                    }
+                }
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
